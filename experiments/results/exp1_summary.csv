@@ -1,0 +1,6 @@
+Model,Mean MAPE %,Mean Direction Accuracy %,Stocks where RMSE beats naive
+Linear Regression,1.4462796488491503,51.85343756772328,1
+Moving Average (10-day),2.921395877135905,53.32513055727341,0
+Moving Average (20-day),4.05728799010839,51.134629259629264,0
+Random Forest,1.4573492112669217,51.36368261368261,0
+Naive (last price),1.439921772599008,,0
