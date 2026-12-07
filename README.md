@@ -4,6 +4,8 @@ A web dashboard for analysing historical stock data and predicting short-term
 price movements with Machine Learning. Built with Python, Streamlit,
 scikit-learn and Plotly, using data from the Yahoo Finance API.
 
+**Live demo:** https://aryan-stock-dashboard.streamlit.app
+
 > Educational project. Predictions are statistical estimates, not investment advice.
 
 ## Features

@@ -67,8 +67,12 @@ This downloads data for 1 Dec 2023 – 1 Dec 2026 and writes the result tables t
 2. Click **Create app** → **Deploy a public app from GitHub**.
 3. Repository: `AryanSinghal143/AI-Based-Stock-Analysis-Dashboard`, branch `main`,
    main file `app.py`.
-4. Click **Deploy**. After 2–3 minutes you get a public link like
-   `https://<your-app-name>.streamlit.app`.
+4. Under **Advanced settings**, choose Python **3.13**.
+5. Click **Deploy**. After 2–5 minutes you get a public link.
+
+**Live app:** https://aryan-stock-dashboard.streamlit.app
+
+Open it 5–10 minutes before presenting: free apps sleep after a few days without visitors.
 
 Put that link in your report and slides. **Keep the laptop version ready as a backup**
 in case the college internet is slow.
