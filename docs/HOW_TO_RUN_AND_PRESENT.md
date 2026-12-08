@@ -82,11 +82,11 @@ in case the college internet is slow.
 | Time | Tab | What to show and say |
 |---|---|---|
 | 0:00 | (slides) | Problem: stock data is large and hard for beginners to analyse; many student predictors report misleading accuracy |
-| 1:00 | Sidebar | Type `AAPL`, choose 3 Years. "Data comes live from the Yahoo Finance API." Point out the six statistics at the top |
-| 2:00 | Overview | Candlestick chart: green = price closed higher, red = lower. Zoom into a month. Open "Historical data" and click Download CSV |
-| 3:00 | Trend Analysis | Read out the trend, slope and RSI. "RSI above 70 is overbought, below 30 oversold." Move the window slider from 60 to 200 days |
+| 1:00 | Sidebar | Click `AAPL` under Quick pick and choose `3Y`. "Data comes live from the Yahoo Finance API." Point out the trend badge and the six statistic cards at the top |
+| 2:00 | Overview | Candlestick chart: green = price closed higher, red = lower. Click the `1M` button to zoom into a month. Open "Historical data" and click Download CSV |
+| 3:00 | Trend Analysis | Read out the trend and slope, then the RSI gauge. "RSI above 70 is overbought, below 30 oversold." Move the window slider from 60 to 200 days |
 | 4:00 | Moving Averages | Show 50 and 200-day lines and a Golden Cross marker. "When the 50-day crosses above the 200-day, traders see a bullish signal" |
-| 5:00 | AI Prediction | Explain the grey (training) and coloured (test) parts. Read RMSE, MAPE, direction accuracy. Show the forecast with the shaded 95% range |
+| 5:00 | AI Prediction | Start with the three cards: tomorrow's forecast, average error, and "Beats the 'no change' guess?". Explain the grey (training) and coloured (test) parts. Read RMSE, MAPE, direction accuracy. Show the forecast with the shaded 95% range |
 | 6:00 | AI Prediction | Show the model comparison table: "Every model is compared with the naive baseline. Daily prices are close to random, so even the best model wins only slightly." |
 | 7:00 | Stock Comparison | Change symbols to `RELIANCE.NS, TCS.NS, INFY.NS`. Show the rebased chart, summary table and correlation heatmap |
 | 7:30 | Sidebar | Type `INVALID$$` to show input validation, then go back to `AAPL` |
