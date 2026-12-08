@@ -14,6 +14,7 @@ from stockdash import charts
 from stockdash.comparison import align_closes, normalized_performance, return_correlation, summary_table
 from stockdash.data import DataError, fetch_stock_data, normalize_symbol, parse_symbol_list, validate_dates
 from stockdash.forecast import MAX_HORIZON, forecast_prices
+from stockdash.fundamentals import fetch_fundamentals, format_large_number, format_ratio
 from stockdash.indicators import annualized_volatility, max_drawdown
 from stockdash.models import MODEL_FACTORIES, compare_models, evaluate_model, make_model
 from stockdash.trend import analyze_trend
@@ -30,6 +31,11 @@ EXAMPLE_SYMBOLS = {
 @st.cache_data(ttl=3600, show_spinner=False)
 def load(symbol: str, start: date, end: date) -> pd.DataFrame:
     return fetch_stock_data(symbol, start, end)
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def load_fundamentals(symbol: str):
+    return fetch_fundamentals(symbol)
 
 
 def fmt_price(value: float) -> str:
@@ -114,7 +120,11 @@ day_change = (last / prev - 1) * 100
 
 title_col, badge_col = st.columns([3, 2], vertical_alignment="center")
 with title_col:
+    fundamentals = load_fundamentals(symbol)
+    company = fundamentals.name if fundamentals and fundamentals.name else None
     st.markdown(f"## {symbol}")
+    if company and company.upper() != symbol:
+        st.markdown(f"**{company}**")
     st.caption(f"{len(df)} trading days · {df.index[0]:%d %b %Y} to {df.index[-1]:%d %b %Y} · Source: Yahoo Finance")
 with badge_col:
     badges = st.container(horizontal=True, horizontal_alignment="right")
@@ -155,6 +165,31 @@ tab_overview, tab_trend, tab_ma, tab_predict, tab_compare = st.tabs([
 # ------------------------------------------------------------------ overview
 
 with tab_overview:
+    if fundamentals and fundamentals.has_ratios():
+        with st.container(border=True):
+            st.markdown("#### :material/account_balance: Company fundamentals")
+            f = fundamentals
+            cur = f.currency
+            fc = st.columns(6)
+            fc[0].metric("Market Cap", format_large_number(f.market_cap, cur),
+                         help="Total value of all shares: share price × number of shares")
+            fc[1].metric("P/E (trailing)", format_ratio(f.trailing_pe),
+                         help="Price ÷ earnings per share over the last 12 months. "
+                              "How many years of current profit the price represents.")
+            fc[2].metric("Forward P/E", format_ratio(f.forward_pe),
+                         help="Price ÷ analysts' expected earnings per share for the next 12 months")
+            fc[3].metric("EPS (trailing)", format_ratio(f.trailing_eps, 2),
+                         help=f"Earnings per share over the last 12 months{f' ({cur})' if cur else ''}")
+            fc[4].metric("Price / Book", format_ratio(f.price_to_book),
+                         help="Price ÷ book value (assets minus liabilities) per share")
+            fc[5].metric("Dividend Yield", format_ratio(f.dividend_yield_pct, 2, "%"),
+                         help="Yearly dividend as a % of the share price")
+            details = " · ".join(x for x in (f.sector, f.industry) if x)
+            st.caption((details + " · " if details else "") +
+                       "Latest values from Yahoo Finance. Shown for context; the prediction models use prices only.")
+    else:
+        st.caption(":material/info: Company fundamentals (P/E, EPS) are not available for this symbol "
+                   "(indices and some symbols have none).")
     st.plotly_chart(charts.price_chart(df, symbol), width="stretch")
     with st.expander("Historical data"):
         st.dataframe(df.sort_index(ascending=False).style.format(precision=2), width="stretch")

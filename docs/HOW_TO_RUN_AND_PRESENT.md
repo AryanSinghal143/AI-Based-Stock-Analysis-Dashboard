@@ -83,7 +83,7 @@ in case the college internet is slow.
 |---|---|---|
 | 0:00 | (slides) | Problem: stock data is large and hard for beginners to analyse; many student predictors report misleading accuracy |
 | 1:00 | Sidebar | Click `AAPL` under Quick pick and choose `3Y`. "Data comes live from the Yahoo Finance API." Point out the trend badge and the six statistic cards at the top |
-| 2:00 | Overview | Candlestick chart: green = price closed higher, red = lower. Click the `1M` button to zoom into a month. Open "Historical data" and click Download CSV |
+| 2:00 | Overview | Company fundamentals card: "P/E is price divided by yearly earnings per share; it is shown for context, the models use prices only." Candlestick chart: green = price closed higher, red = lower. Click the `1M` button to zoom into a month. Open "Historical data" and click Download CSV |
 | 3:00 | Trend Analysis | Read out the trend and slope, then the RSI gauge. "RSI above 70 is overbought, below 30 oversold." Move the window slider from 60 to 200 days |
 | 4:00 | Moving Averages | Show 50 and 200-day lines and a Golden Cross marker. "When the 50-day crosses above the 200-day, traders see a bullish signal" |
 | 5:00 | AI Prediction | Start with the three cards: tomorrow's forecast, average error, and "Beats the 'no change' guess?". Explain the grey (training) and coloured (test) parts. Read RMSE, MAPE, direction accuracy. Show the forecast with the shaded 95% range |

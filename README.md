@@ -12,7 +12,7 @@ scikit-learn and Plotly, using data from the Yahoo Finance API.
 
 | Module | What it does |
 |---|---|
-| **Overview** | Candlestick chart with volume, key statistics (return, high/low, volatility, max drawdown), historical data table with CSV download |
+| **Overview** | Company fundamentals (market cap, P/E, forward P/E, EPS, price-to-book, dividend yield), candlestick chart with volume, key statistics (return, high/low, volatility, max drawdown), historical data table with CSV download |
 | **Trend Analysis** | Classifies the trend as Uptrend / Downtrend / Sideways using a linear-regression slope plus moving-average alignment; RSI and MACD indicators |
 | **Moving Averages** | 10/20/50/100/200-day SMAs with automatic Golden Cross / Death Cross detection |
 | **AI Prediction** | Trains Linear Regression (and comparison models) on past data, tests on recent unseen data, reports RMSE, MAE, MAPE, R², direction accuracy, and forecasts up to 60 days ahead with a 95% range |
