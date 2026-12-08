@@ -72,6 +72,7 @@ stock-analysis-dashboard/
 │   ├── models.py           # Linear Regression, Moving Average, baseline models + evaluation
 │   ├── forecast.py         # Multi-day future forecasting with uncertainty band
 │   ├── comparison.py       # Multi-stock comparison statistics
+│   ├── fundamentals.py     # Company fundamentals (P/E, EPS, market cap) for display
 │   └── charts.py           # Plotly charts
 ├── tests/                  # pytest unit tests
 ├── experiments/            # Script + result tables used in the project report
