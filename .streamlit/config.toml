@@ -1,5 +1,23 @@
 [theme]
-primaryColor = "#1f77b4"
+base = "light"
+primaryColor = "#E07A2F"
+backgroundColor = "#F6F5F0"
+secondaryBackgroundColor = "#ECEAE2"
+textColor = "#14213D"
+borderColor = "#D9D5C7"
+linkColor = "#A84E0E"
+baseRadius = "0.75rem"
+showWidgetBorder = true
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap"
+metricValueFontWeight = 700
+chartCategoricalColors = ["#2A6FBF", "#E07A2F", "#2E9E8F", "#7B4FB8", "#D64545", "#8A93A6", "#C9A227", "#14213D"]
+
+[theme.sidebar]
+backgroundColor = "#14213D"
+secondaryBackgroundColor = "#1E2D52"
+textColor = "#F6F5F0"
+borderColor = "#34456E"
 
 [server]
 headless = true
