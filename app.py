@@ -39,6 +39,23 @@ def _cached_fundamentals(symbol: str):
     return fetch_fundamentals(symbol)
 
 
+# Model training is the slowest step (comparing all models takes about a second).
+# Cache results so clicking around the dashboard does not retrain unchanged models.
+@st.cache_data(ttl=3600, max_entries=64, show_spinner=False)
+def cached_evaluation(close: pd.Series, model_name: str, test_fraction: float):
+    return evaluate_model(close, make_model(model_name), test_fraction)
+
+
+@st.cache_data(ttl=3600, max_entries=64, show_spinner=False)
+def cached_forecast(close: pd.Series, model_name: str, horizon: int, residual_std: float):
+    return forecast_prices(close, make_model(model_name), horizon, residual_std)
+
+
+@st.cache_data(ttl=3600, max_entries=32, show_spinner=False)
+def cached_comparison(close: pd.Series, test_fraction: float):
+    return compare_models(close, test_fraction=test_fraction)
+
+
 def load_fundamentals(symbol: str):
     """Return (fundamentals or None, True if Yahoo could not be reached)."""
     try:
@@ -264,10 +281,10 @@ with tab_predict:
 
     try:
         with st.spinner("Training and evaluating..."):
-            result = evaluate_model(close, make_model(model_name), test_pct / 100)
-            forecast = forecast_prices(close, make_model(model_name), horizon, result.test_returns_residual_std)
+            result = cached_evaluation(close, model_name, test_pct / 100)
+            forecast = cached_forecast(close, model_name, horizon, result.test_returns_residual_std)
         with st.spinner("Comparing models..."):
-            table = compare_models(close, test_fraction=test_pct / 100)
+            table = cached_comparison(close, test_pct / 100)
     except ValueError as exc:
         st.warning(str(exc))
     else:
