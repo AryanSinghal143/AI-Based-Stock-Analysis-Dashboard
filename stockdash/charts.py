@@ -53,7 +53,7 @@ def rsi_gauge(value: float) -> go.Figure:
         number=dict(font=dict(family="Space Grotesk, " + FONT, size=40, color=INK), valueformat=".1f"),
         title=dict(text="RSI (14)", font=dict(family=FONT, size=15, color=INK)),
         gauge=dict(
-            axis=dict(range=[0, 100], tickvals=[0, 30, 70, 100], tickcolor=MUTED),
+            axis=dict(range=[0, 100], tickvals=[30, 70], tickcolor=MUTED),
             bar=dict(color=INK, thickness=0.25),
             bgcolor="#FDFCF9",
             borderwidth=0,
