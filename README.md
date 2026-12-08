@@ -46,6 +46,13 @@ Run the tests (they use synthetic data, so no internet is needed):
 pytest
 ```
 
+Performance testing (timing tests run with `pytest`; the full benchmark also measures
+page load and concurrent users in a browser, see [docs/PERFORMANCE_TESTING.md](docs/PERFORMANCE_TESTING.md)):
+
+```bash
+python perf/benchmark.py
+```
+
 Reproduce the experiments from the project report (writes tables to `experiments/results/`):
 
 ```bash
@@ -74,9 +81,10 @@ stock-analysis-dashboard/
 │   ├── comparison.py       # Multi-stock comparison statistics
 │   ├── fundamentals.py     # Company fundamentals (P/E, EPS, market cap) for display
 │   └── charts.py           # Plotly charts
-├── tests/                  # pytest unit tests
+├── tests/                  # pytest unit and performance tests
+├── perf/benchmark.py       # Performance benchmark (speed, page load, concurrent users)
 ├── experiments/            # Script + result tables used in the project report
-├── docs/                   # Screenshots and the run/present guide
+├── docs/                   # Screenshots, run/present guide, performance results
 ├── requirements.txt
 └── .streamlit/config.toml
 ```

@@ -41,7 +41,7 @@ On Linux or macOS, use `source .venv/bin/activate` instead of `.venv\Scripts\act
 pytest
 ```
 
-Expected output: `48 passed`.
+Expected output: `55 passed` (48 functional tests and 7 performance tests).
 
 ### Re-run the experiments in the report
 
@@ -138,11 +138,17 @@ Downtrend); otherwise it is Sideways.
 The 50-day moving average crossing above the 200-day average; a Death Cross is the opposite.
 
 **How did you test the code?**
-48 automated tests with pytest. One important test changes future prices and checks that
+55 automated tests with pytest (48 functional, 7 performance). One important test changes future prices and checks that
 earlier features do not change, which proves there is no data leakage.
 
 **Why do you cache data?**
 To avoid downloading the same data again on every click; the cache lasts one hour.
+
+**Did you do performance testing?**
+Yes. A benchmark script times every step on 1, 5 and 20 years of data, measures page load in a
+real browser, and opens the app with several users at once. Profiling showed model training was
+the slowest part and it re-ran on every click, so model results are now cached: a rerun after a
+click went from 1.1 s to 0.45 s, and 5 users at once went from 17.4 s to 12.9 s with no failures.
 
 **What are the limitations?**
 Only price history is used (no news or company results), accuracy drops after a few days,
