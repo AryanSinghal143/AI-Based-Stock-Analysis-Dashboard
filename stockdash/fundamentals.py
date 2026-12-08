@@ -7,7 +7,9 @@ symbols, rate limits), the dashboard simply hides the card.
 from __future__ import annotations
 
 import math
+import time
 from dataclasses import dataclass
+from typing import Callable
 
 CURRENCY_SYMBOLS = {"USD": "$", "INR": "₹", "EUR": "€", "GBP": "£", "JPY": "¥"}
 
@@ -24,6 +26,7 @@ class Fundamentals:
     trailing_eps: float | None
     price_to_book: float | None
     dividend_yield_pct: float | None
+    source: str = "Yahoo Finance"
 
     def has_ratios(self) -> bool:
         """True when at least one valuation number is available."""
@@ -66,14 +69,101 @@ def parse_info(info: dict | None) -> Fundamentals | None:
     return f if (f.name or f.has_ratios()) else None
 
 
-def fetch_fundamentals(symbol: str) -> Fundamentals | None:
-    """Download fundamentals; never raises, returns None when Yahoo has nothing."""
-    try:
-        import yfinance as yf
+class FundamentalsError(Exception):
+    """Yahoo could not be reached (rate limit or network); worth trying again later."""
 
-        return parse_info(yf.Ticker(symbol).info)
-    except Exception:  # network errors, rate limits, unknown symbols
+
+NO_FUNDAMENTALS_TYPES = {"INDEX", "CURRENCY", "CRYPTOCURRENCY", "FUTURE", "MUTUALFUND"}
+NET_INCOME_ROWS = ("Net Income Common Stockholders", "Net Income", "Diluted NI Availto Com Stockholders")
+
+
+def _default_ticker(symbol: str):
+    import yfinance as yf
+
+    return yf.Ticker(symbol)
+
+
+def _get(mapping, key):
+    try:
+        return mapping[key]
+    except Exception:
         return None
+
+
+def estimate_from_statements(ticker, base: Fundamentals | None = None) -> Fundamentals | None:
+    """Backup when Yahoo's company-profile service refuses the request.
+
+    Uses services that usually still answer: price and share count (fast_info) and the
+    last four quarterly income statements. Trailing EPS = last 4 quarters' net income /
+    shares; P/E = price / EPS; market cap = price x shares (as reported by fast_info).
+    """
+    try:
+        fi = ticker.fast_info
+    except Exception:
+        return None
+    price = _number(_get(fi, "lastPrice"))
+    shares = _number(_get(fi, "shares"))
+    market_cap = _number(_get(fi, "marketCap"))
+    currency = _text(_get(fi, "currency"))
+    eps = None
+    try:
+        q = ticker.quarterly_income_stmt
+        row = next((q.loc[r] for r in NET_INCOME_ROWS if r in q.index), None)
+        if row is not None:
+            last4 = row.dropna().iloc[:4]
+            if len(last4) == 4 and shares:
+                eps = float(last4.sum()) / shares
+    except Exception:
+        pass
+    pe = price / eps if (price and eps and eps > 0) else None
+    if market_cap is None and pe is None and eps is None:
+        return None
+    return Fundamentals(
+        name=base.name if base else None, sector=base.sector if base else None,
+        industry=base.industry if base else None, currency=currency or (base.currency if base else None),
+        market_cap=market_cap, trailing_pe=pe, forward_pe=None, trailing_eps=eps,
+        price_to_book=None, dividend_yield_pct=None,
+        source="Calculated from Yahoo Finance prices, share count and last 4 quarterly results",
+    )
+
+
+def fetch_fundamentals(symbol: str, ticker_factory: Callable = _default_ticker, retries: int = 2,
+                       sleep: Callable[[float], None] = time.sleep) -> Fundamentals | None:
+    """Download fundamentals for a symbol.
+
+    Returns Fundamentals (possibly without ratios, e.g. for an index), or None when the
+    symbol genuinely has no company data. Raises FundamentalsError when Yahoo could not be
+    reached, so callers can avoid caching the failure and offer a retry.
+    """
+    try:
+        ticker = ticker_factory(symbol)
+    except Exception as exc:
+        raise FundamentalsError(str(exc)) from exc
+
+    info, failed = None, False
+    for attempt in range(retries + 1):
+        try:
+            info = ticker.info
+            failed = False
+            break
+        except Exception:
+            failed = True
+            if attempt < retries:
+                sleep(1.5 * (attempt + 1))
+
+    base = parse_info(info)
+    if base and base.has_ratios():
+        return base
+    quote_type = (info or {}).get("quoteType")
+    if symbol.startswith("^") or quote_type in NO_FUNDAMENTALS_TYPES:
+        return base  # indices etc. really have no P/E or EPS
+
+    estimate = estimate_from_statements(ticker, base)
+    if estimate and estimate.has_ratios():
+        return estimate
+    if failed or base is None:
+        raise FundamentalsError(f"Could not load fundamentals for {symbol} from Yahoo Finance.")
+    return base
 
 
 def format_large_number(value: float | None, currency: str | None = None) -> str:

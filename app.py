@@ -14,7 +14,7 @@ from stockdash import charts
 from stockdash.comparison import align_closes, normalized_performance, return_correlation, summary_table
 from stockdash.data import DataError, fetch_stock_data, normalize_symbol, parse_symbol_list, validate_dates
 from stockdash.forecast import MAX_HORIZON, forecast_prices
-from stockdash.fundamentals import fetch_fundamentals, format_large_number, format_ratio
+from stockdash.fundamentals import FundamentalsError, fetch_fundamentals, format_large_number, format_ratio
 from stockdash.indicators import annualized_volatility, max_drawdown
 from stockdash.models import MODEL_FACTORIES, compare_models, evaluate_model, make_model
 from stockdash.trend import analyze_trend
@@ -34,8 +34,17 @@ def load(symbol: str, start: date, end: date) -> pd.DataFrame:
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
-def load_fundamentals(symbol: str):
+def _cached_fundamentals(symbol: str):
+    # FundamentalsError is raised (not returned), so Streamlit does not cache a failed attempt.
     return fetch_fundamentals(symbol)
+
+
+def load_fundamentals(symbol: str):
+    """Return (fundamentals or None, True if Yahoo could not be reached)."""
+    try:
+        return _cached_fundamentals(symbol), False
+    except FundamentalsError:
+        return None, True
 
 
 def fmt_price(value: float) -> str:
@@ -120,7 +129,7 @@ day_change = (last / prev - 1) * 100
 
 title_col, badge_col = st.columns([3, 2], vertical_alignment="center")
 with title_col:
-    fundamentals = load_fundamentals(symbol)
+    fundamentals, fundamentals_failed = load_fundamentals(symbol)
     company = fundamentals.name if fundamentals and fundamentals.name else None
     st.markdown(f"## {symbol}")
     if company and company.upper() != symbol:
@@ -185,8 +194,16 @@ with tab_overview:
             fc[5].metric("Dividend Yield", format_ratio(f.dividend_yield_pct, 2, "%"),
                          help="Yearly dividend as a % of the share price")
             details = " · ".join(x for x in (f.sector, f.industry) if x)
-            st.caption((details + " · " if details else "") +
-                       "Latest values from Yahoo Finance. Shown for context; the prediction models use prices only.")
+            source = ("Latest values from Yahoo Finance" if f.source == "Yahoo Finance"
+                      else f.source + " (Yahoo's company profile was busy)")
+            st.caption((details + " · " if details else "") + source +
+                       ". Shown for context; the prediction models use prices only.")
+    elif fundamentals_failed:
+        warn, retry = st.columns([5, 1], vertical_alignment="center")
+        warn.info("Company fundamentals (P/E, EPS) could not be loaded from Yahoo Finance right now. "
+                  "Yahoo limits how often it answers; try again in a minute.", icon=":material/cloud_off:")
+        if retry.button("Try again", icon=":material/refresh:"):
+            st.rerun()
     else:
         st.caption(":material/info: Company fundamentals (P/E, EPS) are not available for this symbol "
                    "(indices and some symbols have none).")

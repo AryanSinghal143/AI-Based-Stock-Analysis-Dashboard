@@ -41,7 +41,7 @@ On Linux or macOS, use `source .venv/bin/activate` instead of `.venv\Scripts\act
 pytest
 ```
 
-Expected output: `43 passed`.
+Expected output: `48 passed`.
 
 ### Re-run the experiments in the report
 
@@ -138,7 +138,7 @@ Downtrend); otherwise it is Sideways.
 The 50-day moving average crossing above the 200-day average; a Death Cross is the opposite.
 
 **How did you test the code?**
-43 automated tests with pytest. One important test changes future prices and checks that
+48 automated tests with pytest. One important test changes future prices and checks that
 earlier features do not change, which proves there is no data leakage.
 
 **Why do you cache data?**
